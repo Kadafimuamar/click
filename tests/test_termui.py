@@ -594,6 +594,35 @@ def test_editor_windows_path_normalization(editor_cmd, expected_cmd):
         assert mock_popen.call_args[1].get("shell") is None
 
 
+@pytest.mark.parametrize(
+    ("filenames", "expected_filenames"),
+    [
+        pytest.param(["-notes.txt"], [f".{os.sep}-notes.txt"], id="leading dash"),
+        pytest.param(
+            ["--cmd=evil", "normal.txt"],
+            [f".{os.sep}--cmd=evil", "normal.txt"],
+            id="option-like name alongside a normal name",
+        ),
+        pytest.param(["-"], [f".{os.sep}-"], id="single dash"),
+        pytest.param(
+            ["dir/-notes.txt"], ["dir/-notes.txt"], id="dash after a directory"
+        ),
+        pytest.param(["normal.txt"], ["normal.txt"], id="normal name unchanged"),
+    ],
+)
+def test_editor_leading_dash_filename_is_not_an_option(
+    filenames, expected_filenames
+):
+    """A filename starting with "-" must reach the editor as a path,
+    not as one of the editor's own options."""
+    with patch("subprocess.Popen") as mock_popen:
+        mock_popen.return_value.wait.return_value = 0
+        Editor(editor="vi").edit_files(filenames)
+
+        args = mock_popen.call_args[1].get("args") or mock_popen.call_args[0][0]
+        assert args == ["vi"] + expected_filenames
+
+
 def test_editor_env_passed_through():
     with patch("subprocess.Popen") as mock_popen:
         mock_popen.return_value.wait.return_value = 0

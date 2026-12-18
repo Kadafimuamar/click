@@ -724,8 +724,18 @@ class Editor:
             # Split in POSIX mode (the default) for the same reasons as
             # in pager(): strips quotes from tokens and preserves quoted
             # Windows paths.
+            # A bare filename starting with "-" would be parsed by the
+            # editor as an option rather than a file to edit. Prefixing
+            # it with "./" keeps it a path to the same file without
+            # relying on the editor supporting a "--" separator.
+            safe_filenames = [
+                f".{os.sep}{name}"
+                if isinstance(name, str) and name.startswith("-")
+                else name
+                for name in (os.fspath(filename) for filename in filenames)
+            ]
             c = subprocess.Popen(
-                args=shlex.split(editor) + list(filenames),
+                args=shlex.split(editor) + safe_filenames,
                 env=environ,
             )
             exit_code = c.wait()

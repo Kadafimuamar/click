@@ -2,6 +2,10 @@
 
 Unreleased
 
+- `click.edit()` passes a filename starting with `-` to the editor as a
+  path (`./-name`) instead of letting the editor parse it as an option.
+  {issue}`3935`
+
 - The old parser, deprecated in 8.2, is removed. {meth}`Command.parse_args`
   parses arguments directly. {issue}`2205`
 
